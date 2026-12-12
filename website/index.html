@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Inspect non-additive fair-division allocations and exact hypothetical removal witnesses."
+    />
+    <title>Split Witness — see what makes a split fair</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to allocation desk</a>
+    <main id="ui-content">
+      <header>
+        <a href="#" class="brand">Split Witness</a>
+        <nav aria-label="Page">
+          <a href="#desk">Try a split</a><a href="#study">The study</a
+          ><a href="https://github.com/Harsh23Kashyap/split-witness"
+            >Code & evidence</a
+          >
+        </nav>
+      </header>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">Fair division beyond item-by-item values</p>
+          <h1>Two bundles.<br />More than the sum<br />of their parts.</h1>
+          <p class="lead">
+            A useful pair of tools is worth more together. A shared capability
+            may count only once. How do you check a fair split when item values
+            do not add up?
+          </p>
+          <a href="#desk" class="button primary">Inspect an allocation</a>
+        </div>
+        <div class="finding">
+          <h2>A repair, with a strong control.</h2>
+          <p>
+            Across 96 authored preference instances, local repair lowered the
+            required removal count in <b>28 cases</b> compared with singleton
+            balancing.
+          </p>
+          <table>
+            <caption>
+              Repair compared with each control
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Control</th>
+                <th scope="col">Wins</th>
+                <th scope="col">Ties</th>
+                <th scope="col">Losses</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Singleton values</th>
+                <td>28</td>
+                <td>68</td>
+                <td>0</td>
+              </tr>
+              <tr>
+                <th scope="row">Full-utility gap</th>
+                <td>2</td>
+                <td>91</td>
+                <td>3</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="fine">
+            Repair was not consistently better than the stronger full-utility
+            control. These are finite examples, not a scalable algorithm claim.
+          </p>
+        </div>
+      </section>
+      <section id="desk" tabindex="-1">
+        <div class="sectionhead">
+          <div>
+            <p class="eyebrow">The application</p>
+            <h2>Show the split. Keep the witness.</h2>
+          </div>
+          <button id="export" disabled>Export allocation</button>
+        </div>
+        <div class="selectors">
+          <div>
+            <label for="family">Preference family</label
+            ><select id="family">
+              <option value="all">All four families</option>
+              <option value="coverage">Coverage</option>
+              <option value="capped">Capped additive</option>
+              <option value="complements">Complements</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+          <div>
+            <label for="instance">Saved instance</label
+            ><select id="instance" disabled></select>
+          </div>
+        </div>
+        <p id="loading" role="status">Loading preference tables…</p>
+        <div id="error" hidden>
+          <p>
+            The preference table could not be loaded. Your notes have not
+            changed.
+          </p>
+          <button id="retry">Try again</button>
+        </div>
+        <div id="workspace" hidden>
+          <div id="policies" role="group" aria-label="Allocation policy">
+            <button data-policy="0" aria-pressed="true">Singleton proxy</button
+            ><button data-policy="1" aria-pressed="false">
+              Full-utility gap</button
+            ><button data-policy="2" aria-pressed="false">
+              Deletion oracle</button
+            ><button data-policy="3" aria-pressed="false">
+              Bounded repair
+            </button>
+          </div>
+          <div class="statusline">
+            <h3 id="case-title"></h3>
+            <p id="mode" role="status"></p>
+          </div>
+          <div class="board">
+            <section class="tray">
+              <h4>Bundle A</h4>
+              <p class="fine">Choose an item to move it to B.</p>
+              <div id="bundle-a" class="goods"></div>
+            </section>
+            <div class="bridge" aria-hidden="true">
+              <svg viewBox="0 0 80 140">
+                <path
+                  d="M40 10V130M12 70H68M12 70L24 58M12 70L24 82M68 70L56 58M68 70L56 82"
+                  fill="none"
+                  stroke="#80583b"
+                  stroke-width="2"
+                />
+                <circle
+                  cx="40"
+                  cy="70"
+                  r="8"
+                  fill="#f4f1eb"
+                  stroke="#80583b"
+                  stroke-width="2"
+                />
+              </svg>
+            </div>
+            <section class="tray">
+              <h4>Bundle B</h4>
+              <p class="fine">Choose an item to move it to A.</p>
+              <div id="bundle-b" class="goods"></div>
+            </section>
+          </div>
+          <div class="boardtools">
+            <button id="undo-move" disabled>Undo move</button
+            ><button id="replay">Replay saved repair</button
+            ><button id="step">Next repair step</button>
+            <p id="replay-status" role="status"></p>
+          </div>
+          <div class="certificate">
+            <div class="certificatehead">
+              <div>
+                <p class="eyebrow">Consensus halving up to c goods</p>
+                <p class="cvalue">
+                  <strong id="c"></strong
+                  ><span
+                    >maximum hypothetical removals<br />needed by any
+                    agent</span
+                  >
+                </p>
+              </div>
+              <div>
+                <label for="agent">Inspect an agent’s witness</label
+                ><select id="agent">
+                  <option value="0">Agent 1</option>
+                  <option value="1">Agent 2</option>
+                  <option value="2">Agent 3</option>
+                  <option value="3">Agent 4</option>
+                </select>
+              </div>
+            </div>
+            <div id="agent-witness"></div>
+            <p class="fine">
+              Each agent can have a different comparison witness. Highlighted
+              items stay in their bundle; nothing is actually discarded or
+              transferred by this certificate.
+            </p>
+            <div
+              class="tablewrap"
+              role="region"
+              aria-label="Agent values and minimum removal counts"
+              tabindex="0"
+            >
+              <table>
+                <caption>
+                  Actual bundle values, including non-additive effects
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Agent</th>
+                    <th scope="col">A value</th>
+                    <th scope="col">B value</th>
+                    <th scope="col">Minimum c</th>
+                  </tr>
+                </thead>
+                <tbody id="agents"></tbody>
+              </table>
+            </div>
+            <svg
+              id="value-chart"
+              viewBox="0 0 680 180"
+              role="img"
+              aria-labelledby="chart-title chart-desc"
+            ></svg>
+          </div>
+          <details>
+            <summary>How these preferences work</summary>
+            <p id="family-description"></p>
+            <p id="requirements"></p>
+            <p>
+              These are authored values, not preferences collected from people.
+              A low removal count does not imply high welfare; the actual bundle
+              values are shown above.
+            </p>
+          </details>
+          <div class="memo">
+            <h4>Allocation note</h4>
+            <p id="note-text">No note for this instance.</p>
+            <button id="edit">Edit note</button
+            ><button id="undo-note" disabled>Undo note save</button>
+            <p id="notice" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section id="study">
+        <h2>What the comparison found</h2>
+        <p>
+          Singleton balancing missed the best removal count in
+          <b>31 of 96 cases</b>. Full-utility-gap balancing missed it in
+          <b>2</b>; bounded repair missed it in <b>3</b>. The exact oracle
+          searches every allocation for this criterion, so its optimality is by
+          construction.
+        </p>
+        <details>
+          <summary>The paper and the precise fairness criterion</summary>
+          <p>
+            <a href="https://arxiv.org/abs/2509.09252v2"
+              >Hollender, Manurangsi, Meka and Suksompong (2025)</a
+            >
+            study discrepancy beyond additive functions and prove an existence
+            bound for consensus halving with monotone utilities. Definition 10
+            allows each agent to compare the bundles after hypothetically
+            removing at most c items from the more-valued bundle.
+          </p>
+          <p>
+            The paper expressly leaves efficient algorithms open. This finite
+            solver does not implement its topological existence proof, improve
+            its asymptotic bound or resolve that open problem. The practical
+            extension is an allocation/certificate workbench and a
+            counterexample finder for proxy objectives.
+          </p>
+        </details>
+        <details>
+          <summary>Exactly what ran</summary>
+          <p>
+            The frozen census contains 96 instances: 8, 10 or 12 items; four
+            preference families; eight seeds; four agents each. Every
+            utility-table value and monotonicity edge was checked. Both
+            baselines search all unordered allocations exactly for their own
+            objectives, using exact integer normalizations and documented tie
+            breaks.
+          </p>
+          <p>
+            Repair starts at the singleton allocation and considers item moves
+            and cross-bundle swaps, accepting only a strictly better
+            removal-first objective. It stops at no improvement or 2m accepted
+            moves. Its non-increasing c is guaranteed by that rule. It accepted
+            149 moves and made 9,098 saved-table score lookups—not a
+            value-oracle efficiency result.
+          </p>
+          <p>
+            The independent checker enumerates residual subsets directly,
+            separately from the native C++ deletion-envelope solver. All 384
+            policy choices, 3,072 minimum-removal witnesses and every repair
+            path passed. Fresh native result and path files were byte-identical.
+          </p>
+        </details>
+        <details>
+          <summary>Evidence, reproduction and limits</summary>
+          <p>
+            <a
+              href="https://github.com/Harsh23Kashyap/split-witness/blob/main/PROTOCOL.md"
+              >Prospective protocol</a
+            >
+            ·
+            <a
+              href="https://github.com/Harsh23Kashyap/split-witness/blob/main/FINDINGS.md"
+              >Full findings</a
+            >
+            ·
+            <a
+              href="https://github.com/Harsh23Kashyap/split-witness/tree/main/results"
+              >First and fresh results</a
+            >
+            ·
+            <a
+              href="https://github.com/Harsh23Kashyap/split-witness/blob/main/study/check.py"
+              >Independent oracle</a
+            >
+          </p>
+          <p>
+            Protocol, generated preferences, native solver and checker froze at
+            8c7bdb3; analytic controls were recorded at 7d28aaf before the main
+            run. This is a deterministic authored suite, not a population
+            benchmark. It omits larger instances, elicited utilities,
+            computational hardness experiments and welfare optimization. Raw
+            monotone utilities are not assumed 1-Lipschitz, and the discrepancy
+            theorem’s numerical bound is not applied directly to their value
+            gaps.
+          </p>
+        </details>
+      </section>
+      <footer>
+        <p>Harsh Kashyap · Split Witness</p>
+        <p>
+          An independent finite application study. No real allocation decisions
+          or author endorsement. Notes stay local unless exported.
+        </p>
+      </footer>
+    </main>
+    <div id="ui-toolbar" role="group" aria-label="Page display">
+      <button id="theme" aria-pressed="false">Dark</button
+      ><button id="font" aria-label="Increase text size">A+</button>
+    </div>
+    <dialog id="ui-editor-modal" aria-labelledby="note-heading">
+      <form method="dialog">
+        <h2 id="note-heading">Your allocation note</h2>
+        <label for="note">What should another reviewer check?</label
+        ><textarea id="note" rows="7" maxlength="3000"></textarea>
+        <div id="ui-edit-bar">
+          <button value="cancel">Cancel</button
+          ><button value="save" class="primary">Save note</button>
+        </div>
+        <p class="fine">
+          This changes your note only. Saved study evidence remains unchanged.
+        </p>
+      </form>
+    </dialog>
+  </body>
+</html>
