@@ -1,0 +1,46 @@
+{
+  "instances": 96,
+  "policies": [
+    {
+      "id": 0,
+      "name": "Singleton proxy",
+      "c_sum": 105,
+      "cases_above_oracle": 31
+    },
+    {
+      "id": 1,
+      "name": "Full-utility gap",
+      "c_sum": 72,
+      "cases_above_oracle": 2
+    },
+    {
+      "id": 2,
+      "name": "Exact deletion oracle",
+      "c_sum": 70,
+      "cases_above_oracle": 0
+    },
+    {
+      "id": 3,
+      "name": "Bounded repair",
+      "c_sum": 73,
+      "cases_above_oracle": 3
+    }
+  ],
+  "repair_comparisons": [
+    {
+      "baseline": 0,
+      "strict_c_wins": 28,
+      "ties": 68,
+      "losses": 0
+    },
+    {
+      "baseline": 1,
+      "strict_c_wins": 2,
+      "ties": 91,
+      "losses": 3
+    }
+  ],
+  "scope": "Four authored monotone utility families; no population or scalable-algorithm claim.",
+  "repair_accepted_moves": 149,
+  "repair_score_lookups": 9098
+}
