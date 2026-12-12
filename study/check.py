@@ -15,7 +15,6 @@ for case in cases:
     if not residual:break
     residual=(residual-1)&bundle
    minimum[a][bundle]=best
- cost=[max(minimum[a][s],minimum[a][full^s]) for s in range(N) for a in []] # no shared recurrence
  cost=[max(max(minimum[a][s],minimum[a][full^s]) for a in range(4)) for s in range(N)]
  proxy=[[sum(v[1<<i] for i in range(m) if s&(1<<i)) for s in range(N)] for v in u]
  scale=math.lcm(*(max(1,v[full]) for v in u));pscale=math.lcm(*(max(1,v[full]) for v in proxy))
