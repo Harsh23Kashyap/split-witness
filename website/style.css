@@ -361,7 +361,6 @@ textarea {
   width: 100%;
   height: auto;
   margin-top: 22px;
-  max-height: 230px;
 }
 details {
   padding: 17px 0;
@@ -401,15 +400,10 @@ footer {
   color: var(--muted);
 }
 #ui-toolbar {
-  position: fixed;
-  right: 20px;
-  bottom: 15px;
   display: flex;
+  justify-content: flex-end;
   gap: 5px;
-  padding: 5px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  margin-bottom: 18px;
 }
 #ui-toolbar button {
   font-size: calc(13px * var(--font-scale));
@@ -633,14 +627,13 @@ textarea {
     padding-bottom: 0;
   }
 }
-@media (max-width: 600px) {
-  #value-chart text {
-    font-size: calc(22px * var(--font-scale));
-  }
-}
 
 @media (max-width: 600px) {
   h1 {
     font-size: calc(40px * var(--font-scale));
   }
+}
+
+[hidden] {
+  display: none !important;
 }

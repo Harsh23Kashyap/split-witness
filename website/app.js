@@ -23,10 +23,18 @@ let index,
   replayIndex = 0,
   timer;
 try {
-  notes = JSON.parse(localStorage.getItem("split-witness-notes-v1") || "{}");
+  const saved = JSON.parse(
+    localStorage.getItem("split-witness-notes-v1") || "{}",
+  );
+  if (!saved || typeof saved !== "object" || Array.isArray(saved))
+    throw Error("Invalid notes");
+  notes = saved;
 } catch {
   $("notice").textContent =
     "Saved notes could not be read. New notes can still be exported.";
+}
+function noteFor(id) {
+  return typeof notes[id] === "string" ? notes[id] : "";
 }
 function stop() {
   clearInterval(timer);
@@ -80,11 +88,17 @@ async function loadCase(id) {
     previousAllocation = null;
     replayIndex = 0;
     $("instance").value = id;
-    $("workspace").hidden = false;
-    $("export").disabled = false;
     render();
+    $("workspace").hidden = false;
+    drawChart(inspect(instance, allocation));
+    $("export").disabled = false;
   } catch {
-    if (request === requestId) $("error").hidden = false;
+    if (request === requestId) {
+      instance = null;
+      $("workspace").hidden = true;
+      $("export").disabled = true;
+      $("error").hidden = false;
+    }
   } finally {
     if (request === requestId) $("loading").hidden = true;
   }
@@ -115,44 +129,56 @@ function drawChart(result) {
         .join("; "),
     ),
   );
+  const width = Math.max(180, svg.getBoundingClientRect().width || 680);
+  const columns = width < 560 * scale ? 2 : 4;
+  const rows = 4 / columns;
+  const cell = width / columns;
+  const rowHeight = 190 * scale;
+  svg.setAttribute("viewBox", `0 0 ${width} ${rows * rowHeight}`);
   const maximum = Math.max(1, ...result.agents.flatMap((r) => r.values));
   for (let i = 0; i < 4; i++) {
-    const x = 35 + i * 166;
+    const center = ((i % columns) + 0.5) * cell;
+    const top = Math.floor(i / columns) * rowHeight;
+    const baseline = top + 140 * scale;
     svg.append(
       svgNode(
         "text",
         {
-          x: x + 55,
-          y: 170,
+          x: center,
+          y: top + 174 * scale,
           "text-anchor": "middle",
           fill: ink,
-          "font-size": 13,
+          "font-size": 14 * scale,
         },
         `Agent ${i + 1}`,
       ),
     );
     for (let side = 0; side < 2; side++) {
-      const value = result.agents[i].values[side],
-        height = (value / maximum) * 105;
+      const value = result.agents[i].values[side];
+      const height = (value / maximum) * 95 * scale;
+      const x = center + (side ? 1 : -1) * cell * 0.22;
       svg.append(
         svgNode("rect", {
-          x: x + side * 55,
-          y: 135 - height,
-          width: 42,
+          x: x - cell * 0.14,
+          y: baseline - height,
+          width: cell * 0.28,
           height,
           rx: 3,
           fill: side ? b : a,
+          "data-agent": i,
+          "data-side": side,
+          "data-value": value,
         }),
       );
       svg.append(
         svgNode(
           "text",
           {
-            x: x + 21 + side * 55,
-            y: 125 - height,
+            x,
+            y: baseline - height - 12 * scale,
             "text-anchor": "middle",
             fill: ink,
-            "font-size": 13,
+            "font-size": 14 * scale,
           },
           `${side ? "B" : "A"} ${value}`,
         ),
@@ -189,6 +215,7 @@ function render() {
         "aria-label",
         `Move item ${item + 1} to bundle ${side ? "A" : "B"}`,
       );
+      button.dataset.item = item;
       button.textContent = `Item ${item + 1}`;
       if (witness.witnesses[side].removed & (1 << item)) {
         const label = document.createElement("span");
@@ -201,6 +228,7 @@ function render() {
         allocation ^= 1 << item;
         policy = null;
         render();
+        document.querySelector(`[data-item="${item}"]`).focus();
       });
       container.append(button);
     }
@@ -253,7 +281,7 @@ function render() {
         ? `Agent ${selectedAgent + 1} item capability counts: ${agent.coverage.map((mask) => itemNumbers(mask, 8).length).join(", ")}. Overlap is counted once.`
         : `Agent ${selectedAgent + 1} pair requirements: ${agent.pairs.map((p) => `items ${numbers(p.mask)} (weight ${p.weight})`).join("; ")}.`;
   $("note-text").textContent =
-    notes[instance.id] || "No note for this instance.";
+    noteFor(instance.id) || "No note for this instance.";
   $("step").disabled = instance.steps.length < 2;
   $("replay").disabled = instance.steps.length < 2;
   drawChart(result);
@@ -335,7 +363,7 @@ new IntersectionObserver((entries) => {
 }).observe($("workspace"));
 $("edit").addEventListener("click", () => {
   stop();
-  $("note").value = notes[instance.id] || "";
+  $("note").value = noteFor(instance.id);
   $("ui-editor-modal").showModal();
 });
 $("ui-editor-modal").addEventListener("close", () => {
@@ -345,15 +373,17 @@ $("ui-editor-modal").addEventListener("close", () => {
   persist();
   $("undo-note").disabled = false;
   $("note-text").textContent =
-    notes[instance.id] || "No note for this instance.";
+    noteFor(instance.id) || "No note for this instance.";
 });
 function persist() {
   try {
     localStorage.setItem("split-witness-notes-v1", JSON.stringify(notes));
     $("notice").textContent = "Note saved in this browser.";
+    return true;
   } catch {
     $("notice").textContent =
       "Browser storage is unavailable. Export to keep your note.";
+    return false;
   }
 }
 $("undo-note").addEventListener("click", () => {
@@ -361,10 +391,10 @@ $("undo-note").addEventListener("click", () => {
   if (previousNote.value === undefined) delete notes[previousNote.id];
   else notes[previousNote.id] = previousNote.value;
   previousNote = null;
-  persist();
+  const saved = persist();
   $("undo-note").disabled = true;
   render();
-  $("notice").textContent = "Last note save undone.";
+  if (saved) $("notice").textContent = "Last note save undone.";
 });
 $("export").addEventListener("click", () => {
   const packet = {
@@ -382,7 +412,7 @@ $("export").addEventListener("click", () => {
     certificate: inspect(instance, allocation),
     preferences: instance.agents,
     registered_policies: instance.policies,
-    note: notes[instance.id] || "",
+    note: noteFor(instance.id),
     limits:
       "Authored finite preferences. Hypothetical removals are agent-specific, not physical disposal/transfer. No scalable theorem algorithm or welfare guarantee.",
   };
@@ -405,10 +435,28 @@ $("theme").addEventListener("click", () => {
   if (instance) render();
 });
 let scale = 1;
+let resizeFrame;
+addEventListener("resize", () => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    if (instance) drawChart(inspect(instance, allocation));
+  });
+});
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
+  "change",
+  (event) => {
+    if (event.matches) stop();
+  },
+);
 $("font").addEventListener("click", () => {
   scale = scale === 1 ? 1.15 : scale === 1.15 ? 1.3 : 1;
   document.documentElement.style.setProperty("--font-scale", scale);
   $("font").textContent = scale === 1 ? "A+" : `${Math.round(scale * 100)}%`;
+  $("font").setAttribute(
+    "aria-label",
+    scale === 1.3 ? "Reset text size" : "Increase text size",
+  );
+  if (instance) drawChart(inspect(instance, allocation));
 });
 async function load() {
   $("error").hidden = true;
