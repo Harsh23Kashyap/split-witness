@@ -1,5 +1,7 @@
 # Split Witness
 
+[Study website](https://harsh23kashyap.github.io/split-witness/)
+
 An allocation review desk for non-additive preferences. Inspect two bundles, compare four objectives, move items and retain an exact agent-specific hypothetical removal certificate.
 
 The project follows Definition 10 of [Discrepancy Beyond Additive Functions with Applications to Fair Division](https://arxiv.org/abs/2509.09252v2), Hollender, Manurangsi, Meka and Suksompong (2025). It is a finite computational application, not an implementation of the paper's existence proof or a solution to its open efficient-algorithm question.
