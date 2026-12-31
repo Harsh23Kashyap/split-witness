@@ -58,13 +58,13 @@ function options() {
         ),
     ),
   );
-  loadCase(cases[0].id);
+  return loadCase(cases[0].id);
 }
 async function loadCase(id) {
   stop();
   const request = ++requestId;
   $("loading").hidden = false;
-  $("error").hidden = true;
+  if ($("retry").getAttribute("aria-disabled") !== "true") $("error").hidden = true;
   $("workspace").hidden = true;
   $("export").disabled = true;
   try {
@@ -211,17 +211,14 @@ function render() {
       button.className =
         "good" +
         (witness.witnesses[side].removed & (1 << item) ? " witness" : "");
-      button.setAttribute(
-        "aria-label",
-        `Move item ${item + 1} to bundle ${side ? "A" : "B"}`,
-      );
       button.dataset.item = item;
       button.textContent = `Item ${item + 1}`;
       if (witness.witnesses[side].removed & (1 << item)) {
         const label = document.createElement("span");
         label.textContent = "witness";
-        button.append(label);
+        button.append(" ", label);
       }
+      button.setAttribute("aria-description", `Move to bundle ${side ? "A" : "B"}`);
       button.addEventListener("click", () => {
         stop();
         previousAllocation = allocation;
@@ -304,9 +301,21 @@ $("family").addEventListener("change", options);
 $("instance").addEventListener("change", () =>
   loadCase(Number($("instance").value)),
 );
-$("retry").addEventListener("click", () =>
-  index ? loadCase(Number($("instance").value)) : load(),
-);
+$("retry").onclick = async () => {
+  const retry = $("retry");
+  if (retry.getAttribute("aria-disabled") === "true") return;
+  retry.setAttribute("aria-disabled", "true");
+  try {
+    if (index) await loadCase(Number($("instance").value));
+    else await load();
+    if (instance) {
+      if (document.activeElement === retry) ($("instance"))?.focus({ preventScroll: true });
+      $("error").hidden = true;
+    }
+  } finally {
+    retry.removeAttribute("aria-disabled");
+  }
+};
 document.querySelectorAll("[data-policy]").forEach((b) =>
   b.addEventListener("click", () => {
     stop();
@@ -454,12 +463,12 @@ $("font").addEventListener("click", () => {
   $("font").textContent = scale === 1 ? "A+" : `${Math.round(scale * 100)}%`;
   $("font").setAttribute(
     "aria-label",
-    scale === 1.3 ? "Reset text size" : "Increase text size",
+    $("font").textContent + (scale === 1.3 ? " Reset text size" : " Increase text size"),
   );
   if (instance) drawChart(inspect(instance, allocation));
 });
 async function load() {
-  $("error").hidden = true;
+  if ($("retry").getAttribute("aria-disabled") !== "true") $("error").hidden = true;
   $("loading").hidden = false;
   try {
     const response = await fetch("index.json");
@@ -467,7 +476,7 @@ async function load() {
     index = await response.json();
     if (index.cases.length !== 96) throw Error("incomplete index");
     $("instance").disabled = false;
-    options();
+    await options();
   } catch {
     $("error").hidden = false;
     $("loading").hidden = true;

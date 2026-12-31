@@ -1,5 +1,5 @@
 {
-  "app.js": "290ba4773fee5999542ef1b3eedff084c2f7d92f4551eb495750460c281b1805",
+  "app.js": "3786cb8c0217da98699e5f5b98f0c7fc9a44eaa611d6d773c5aeecccc01fba08",
   "cases/00.json": "bec6f768a289ff3da0bbe14562498150b5ab7d030630064ef42dd1e7fa28289a",
   "cases/01.json": "267cea258efa456d8a238c7ef6910afbd0f4039cac73a307573e54bb9af6c5bb",
   "cases/02.json": "4718cbe0aabfe7010f66f512bbd6917a353ee649466cb1379f986fb9c97f25ee",
@@ -97,7 +97,7 @@
   "cases/94.json": "390bce2cc59eee6a2ac0ff44443be78023a94a60385288924c349caba0abd5de",
   "cases/95.json": "fbf19be8c3cd1c788aebcc45f8cac1c52ae14de8b6b52a9c6c093b7cc60b7470",
   "engine.mjs": "eb7628c6c937ffeefbd79eb52d22cd457f9eb4deba719bf7465983a4fead3c5c",
-  "index.html": "064a81275a06147792d8835f7d90ae23befc5e553ed28c6a32b6c90439d7222e",
+  "index.html": "afd455b868530b2ae5e9bda63fe52f8d2caddac7891301813998936e58df14ca",
   "index.json": "366ef18f2a460cda949dd761f9d7312b6e8d6f524e6cbbed6c8c45a57d1f54a5",
-  "style.css": "3afd3ec016035182964cb909ab5ce1abe2d5f86867c9643acaddd6cca8183b32"
+  "style.css": "69bf7302d07e5b3ed0a2ebeaca7fbcbfafca048c9f16ad234c6f075a237b7755"
 }

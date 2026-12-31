@@ -637,3 +637,10 @@ textarea {
 [hidden] {
   display: none !important;
 }
+
+@media (max-width: 400px) {
+  .finding table th, .finding table td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
